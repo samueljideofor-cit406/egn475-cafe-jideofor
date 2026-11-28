@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block content %}
+
+<h1>{{ item.name }}</h1>
+
+<article>
+    <p><strong>Item ID:</strong> {{ item.id }}</p>
+
+    <p><strong>Category:</strong> {{ item.category }}</p>
+
+    <p>
+        <strong>Price:</strong>
+        ${{ "%.2f"|format(item.price_cents / 100) }}
+    </p>
+
+    <a href="{{ url_for('new_order') }}" role="button">
+        Place an Order
+    </a>
+
+    <a href="{{ url_for('menu') }}" role="button" class="secondary">
+        Back to Menu
+    </a>
+</article>
+
+{% endblock %}
