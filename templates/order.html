@@ -1,0 +1,38 @@
+
+{% extends "base.html" %}
+
+{% block title %}Place Order{% endblock %}
+
+{% block content %}
+
+<h1>Place an Order</h1>
+
+<form>
+    <label for="customer">Customer Name</label>
+    <input type="text" id="customer" name="customer"
+           placeholder="Enter your name" required>
+
+    <label for="item">Select Menu Item</label>
+    <select id="item" name="item" required>
+        {% for item in items %}
+        <option value="{{ item.id }}">
+            {{ item.name }} -
+            ${{ "%.2f"|format(item.price_cents / 100) }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label for="quantity">Quantity</label>
+    <input type="number" id="quantity" name="quantity"
+           min="1" value="1" required>
+
+    <label for="notes">Special Instructions</label>
+    <textarea id="notes" name="notes"
+              placeholder="Additional instructions"></textarea>
+
+    <button type="button">Submit Order</button>
+</form>
+
+<p>This is a prototype. Orders are not saved yet.</p>
+
+{% endblock %}
