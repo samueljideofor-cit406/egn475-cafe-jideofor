@@ -110,15 +110,11 @@ def menu():
 # Individual item detail
 @app.route("/menu/<int:item_id>")
 def item_detail(item_id):
-    item = next(
-        (item for item in SAMPLE_ITEMS if item["id"] == item_id),
-        None
-    )
+    for item in SAMPLE_ITEMS:
+        if item["id"] == item_id:
+            return render_template("item.html", item=item)
 
-    if item is None:
-        abort(404)
-
-    return render_template("item.html", item=item)
+    abort(404)
 
 
 # Place an order
