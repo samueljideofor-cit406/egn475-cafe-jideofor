@@ -20,18 +20,26 @@
     </thead>
 
     <tbody>
-        {% for item in items %}
-        <tr>
-            <td>{{ item.name }}</td>
-            <td>{{ item.category }}</td>
-            <td>${{ "%.2f"|format(item.price_cents / 100) }}</td>
-            <td>
-                <a href="{{ url_for('item_detail', item_id=item.id) }}">
-                    View Details
-                </a>
-            </td>
-        </tr>
-        {% endfor %}
+ 
+
+{% for item in items %}
+<tr>
+    <td>{{ item.name }}</td>
+    <td>{{ item.category }}</td>
+    <td>${{ "%.2f"|format(item.price_cents / 100) }}</td>
+    <td>
+        <a href="{{ url_for('item_detail', item_id=item.id) }}">
+            View Details
+        </a>
+    </td>
+</tr>
+{% else %}
+<tr>
+    <td colspan="4">No menu items are available.</td>
+</tr>
+{% endfor %}
+
+
     </tbody>
 </table>
 
