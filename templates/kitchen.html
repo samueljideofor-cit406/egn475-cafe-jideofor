@@ -1,0 +1,33 @@
+
+{% extends "base.html" %}
+
+{% block title %}Kitchen Board{% endblock %}
+
+{% block content %}
+
+<h1>Kitchen Board</h1>
+
+<p>View and track active customer orders.</p>
+
+{% for order in orders %}
+    {% if order.status != "Picked Up" %}
+
+    <article>
+        <h3>Order #{{ order.id }}</h3>
+
+        <p><strong>Customer:</strong> {{ order.customer }}</p>
+        <p><strong>Items:</strong> {{ order.items }}</p>
+
+        {% if order.status == "Received" %}
+            <mark>Received</mark>
+        {% elif order.status == "Preparing" %}
+            <strong>Preparing</strong>
+        {% elif order.status == "Ready" %}
+            <ins>Ready for Pickup</ins>
+        {% endif %}
+    </article>
+
+    {% endif %}
+{% endfor %}
+
+{% endblock %}
