@@ -15,9 +15,36 @@ def about():
 # I return a short description of the cafe to the visitor.
     return "Bella Vista Cafe is a friendly neighborhood cafe serving coffee and fresh pastries."
 
-from flask import Flask, render_template, abort
+
+import os
+
+from flask import (
+    Flask,
+    render_template,
+    abort,
+    request,
+    redirect,
+    url_for,
+    flash
+)
+
+from db import get_db, init_app
 
 app = Flask(__name__)
+
+# Application configuration
+app.config["SECRET_KEY"] = "cafe-development-key"
+
+app.config["DATABASE"] = os.path.join(
+    app.instance_path, "cafe.sqlite"
+)
+
+# Create the instance folder
+os.makedirs(app.instance_path, exist_ok=True)
+
+# Connect the database to Flask
+init_app(app)
+
 
 # Sample menu items
 SAMPLE_ITEMS = [
