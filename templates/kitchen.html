@@ -7,27 +7,72 @@
 
 <h1>Kitchen Board</h1>
 
-<p>View and track active customer orders.</p>
+<p>View and manage active customer orders.</p>
 
 {% for order in orders %}
-    {% if order.status != "Picked Up" %}
 
-    <article>
-        <h3>Order #{{ order.id }}</h3>
+<article>
+    <h3>Order #{{ order.id }}</h3>
 
-        <p><strong>Customer:</strong> {{ order.customer }}</p>
-        <p><strong>Items:</strong> {{ order.items }}</p>
+    <p>
+        <strong>Customer:</strong>
+        {{ order.customer }}
+    </p>
 
-        {% if order.status == "Received" %}
-            <mark>Received</mark>
-        {% elif order.status == "Preparing" %}
-            <strong>Preparing</strong>
-        {% elif order.status == "Ready" %}
-            <ins>Ready for Pickup</ins>
+    <p>
+        <strong>Items:</strong>
+        {{ order['items'] }}
+    </p>
+
+    <p>
+        <strong>Status:</strong>
+
+        {% if order.status == "received" %}
+            <span style="background:#64748b;color:white;padding:5px 10px;border-radius:6px;">
+                Received
+            </span>
+
+        {% elif order.status == "preparing" %}
+            <span style="background:#b45309;color:white;padding:5px 10px;border-radius:6px;">
+                Preparing
+            </span>
+
+        {% elif order.status == "ready" %}
+            <span style="background:#2563eb;color:white;padding:5px 10px;border-radius:6px;">
+                Ready
+            </span>
+
+        {% else %}
+            <span style="background:#15803d;color:white;padding:5px 10px;border-radius:6px;">
+                Picked Up
+            </span>
         {% endif %}
-    </article>
+    </p>
+
+    {% if order.status in next_status %}
+
+    <form method="post"
+          action="{{ url_for('update_status', order_id=order.id) }}">
+
+        <input type="hidden"
+               name="status"
+               value="{{ next_status[order.status] }}">
+
+        <button type="submit">
+            Mark as {{ next_status[order.status]|title }}
+        </button>
+
+    </form>
 
     {% endif %}
+
+</article>
+
+{% else %}
+
+<p>No active orders.</p>
+
 {% endfor %}
 
 {% endblock %}
+

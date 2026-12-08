@@ -51,6 +51,12 @@ CATEGORIES = [
     "Sandwiches"
 ]
 
+NEXT_STATUS = {
+    "received": "preparing",
+    "preparing": "ready",
+    "ready": "picked up"
+}
+
 
 def validate_item(name, price_cents, category):
     errors = []
@@ -268,7 +274,11 @@ def kitchen():
         ORDER BY orders.id
     """).fetchall()
 
-    return render_template("kitchen.html", orders=orders)
+    return render_template(
+        "kitchen.html",
+        orders=orders,
+        next_status=NEXT_STATUS
+    )
 
 
 @app.route("/orders")
@@ -437,6 +447,43 @@ def delete_item(item_id):
     db.commit()
 
     return redirect(url_for("admin"))
+
+@app.route("/orders/<int:order_id>/status", methods=["POST"])
+def update_status(order_id):
+    db = get_db()
+
+    order = db.execute(
+        "SELECT * FROM orders WHERE id = ?",
+        (order_id,)
+    ).fetchone()
+
+    if order is None:
+        abort(404)
+
+    current_status = order["status"]
+    requested_status = request.form.get("status")
+    expected_status = NEXT_STATUS.get(current_status)
+
+    # Reject invalid status changes
+    if expected_status is None or requested_status != expected_status:
+        flash("Invalid status change. Please refresh and try again.")
+        return redirect(url_for("kitchen"))
+
+    # Update only if the current status has not changed
+    cursor = db.execute(
+        """UPDATE orders SET status = ?
+           WHERE id = ? AND status = ?""",
+        (requested_status, order_id, current_status)
+    )
+
+    db.commit()
+
+    if cursor.rowcount == 0:
+        flash("Order status has already changed.")
+    else:
+        flash("Order status updated successfully!")
+
+    return redirect(url_for("kitchen"))
 
 if __name__ == "__main__":
     app.run(debug=True)
