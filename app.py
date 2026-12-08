@@ -158,9 +158,69 @@ def item_detail(item_id):
 
 
 # Place an order
-@app.route("/order/new")
+
+@app.route("/order/new", methods=["GET", "POST"])
 def new_order():
-    return render_template("order.html", items=SAMPLE_ITEMS)
+    db = get_db()
+
+    items = db.execute(
+        "SELECT * FROM menu_items WHERE available = 1"
+    ).fetchall()
+
+    errors = []
+
+    if request.method == "POST":
+        customer = request.form.get("customer", "").strip()
+        item_id = request.form.get("item", type=int)
+        quantity = request.form.get("quantity", type=int)
+        notes = request.form.get("notes", "").strip()
+
+        # Validate customer name
+        if not customer:
+            errors.append("Customer name is required.")
+
+        # Validate quantity
+        if quantity is None or not 1 <= quantity <= 20:
+            errors.append("Quantity must be between 1 and 20.")
+
+        # Validate selected menu item
+        item = db.execute(
+            "SELECT * FROM menu_items WHERE id = ? AND available = 1",
+            (item_id,)
+        ).fetchone()
+
+        if item is None:
+            errors.append("Please select a valid menu item.")
+
+        # Save the order if there are no errors
+        if not errors:
+            cursor = db.execute(
+                "INSERT INTO orders (customer, notes) VALUES (?, ?)",
+                (customer, notes)
+            )
+
+            order_id = cursor.lastrowid
+
+            db.execute(
+                """INSERT INTO order_items
+                   (order_id, item_id, quantity, price_cents)
+                   VALUES (?, ?, ?, ?)""",
+                (order_id, item_id, quantity, item["price_cents"])
+            )
+
+            db.commit()
+
+            flash("Order placed successfully!")
+
+            return redirect(url_for("orders"))
+
+    return render_template(
+        "order.html",
+        items=items,
+        errors=errors,
+        form=request.form
+    )
+
 
 
 # Kitchen board
