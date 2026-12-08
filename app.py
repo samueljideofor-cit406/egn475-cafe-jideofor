@@ -43,7 +43,32 @@ app.config["DATABASE"] = os.path.join(
 os.makedirs(app.instance_path, exist_ok=True)
 
 # Connect the database to Flask
-init_app(app)
+
+CATEGORIES = [
+    "Hot Drinks",
+    "Bakery",
+    "Snacks",
+    "Sandwiches"
+]
+
+
+def validate_item(name, price_cents, category):
+    errors = []
+
+    if not name.strip():
+        errors.append("Item name is required.")
+
+    if len(name) > 50:
+        errors.append("Item name cannot exceed 50 characters.")
+
+    if price_cents is None or not 1 <= price_cents <= 5000:
+        errors.append("Price must be between $0.01 and $50.00.")
+
+    if category not in CATEGORIES:
+        errors.append("Please select a valid category.")
+
+    return errors
+
 
 
 # Sample menu items
@@ -287,6 +312,96 @@ def admin():
 def page_not_found(error):
     return render_template("404.html"), 404
 
+
+@app.route("/items/new", methods=["GET", "POST"])
+def create_item():
+   
+def create_item():
+    errors = []
+
+    # Remaining create_item code goes here
+
+
+@app.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
+def edit_item(item_id):
+    db = get_db()
+
+    # Remaining edit_item code goes here
+
+    item = db.execute(
+        "SELECT * FROM menu_items WHERE id = ?",
+        (item_id,)
+    ).fetchone()
+
+    if item is None:
+        abort(404)
+
+    errors = []
+    form = dict(item)
+
+    if request.method == "POST":
+        form = request.form
+
+        name = request.form.get("name", "").strip()
+        category = request.form.get("category", "")
+        price_cents = request.form.get("price_cents", type=int)
+
+        errors = validate_item(name, price_cents, category)
+
+        if not errors:
+            db.execute(
+                """UPDATE menu_items
+                   SET name = ?, category = ?, price_cents = ?
+                   WHERE id = ?""",
+                (name, category, price_cents, item_id)
+            )
+
+            db.commit()
+
+            flash("Menu item updated successfully!")
+
+            return redirect(url_for("admin"))
+
+    return render_template(
+        "item_form.html",
+        heading="Edit Menu Item",
+        categories=CATEGORIES,
+        errors=errors,
+        form=form
+    )
+
+    errors = []
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        category = request.form.get("category", "")
+        price_cents = request.form.get("price_cents", type=int)
+
+        errors = validate_item(name, price_cents, category)
+
+        if not errors:
+            db = get_db()
+
+            db.execute(
+                """INSERT INTO menu_items
+                   (name, category, price_cents)
+                   VALUES (?, ?, ?)""",
+                (name, category, price_cents)
+            )
+
+            db.commit()
+
+            flash("Menu item created successfully!")
+
+            return redirect(url_for("admin"))
+
+    return render_template(
+        "item_form.html",
+        heading="Create Menu Item",
+        categories=CATEGORIES,
+        errors=errors,
+        form=request.form
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

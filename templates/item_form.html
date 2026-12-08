@@ -1,0 +1,54 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+
+<h1>{{ heading }}</h1>
+
+{% if errors %}
+<article>
+    <strong>Please correct the following errors:</strong>
+    <ul>
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</article>
+{% endif %}
+
+<form method="post" novalidate>
+
+    <label for="name">Item Name</label>
+    <input type="text" id="name" name="name"
+           value="{{ form.get('name', '') }}">
+
+    <label for="category">Category</label>
+    <select id="category" name="category">
+        <option value="">Select a category</option>
+
+        {% for category in categories %}
+        <option value="{{ category }}"
+            {% if form.get('category') == category %}
+                selected
+            {% endif %}>
+            {{ category }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label for="price_cents">Price in Cents</label>
+    <input type="text" id="price_cents"
+           name="price_cents"
+           value="{{ form.get('price_cents', '') }}">
+
+    <small>Example: 350 means $3.50.</small>
+
+    <button type="submit">Save Menu Item</button>
+
+    <a href="{{ url_for('admin') }}">Cancel</a>
+
+</form>
+
+{% endblock %}
