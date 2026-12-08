@@ -313,9 +313,7 @@ def page_not_found(error):
     return render_template("404.html"), 404
 
 
-@app.route("/items/new", methods=["GET", "POST"])
-def create_item():
-   
+@app.route("/items/new", methods=["GET", "POST"])   
 def create_item():
     errors = []
 
@@ -402,6 +400,43 @@ def edit_item(item_id):
         errors=errors,
         form=request.form
     )
+
+@app.route("/items/<int:item_id>/delete", methods=["POST"])
+def delete_item(item_id):
+    db = get_db()
+
+    item = db.execute(
+        "SELECT * FROM menu_items WHERE id = ?",
+        (item_id,)
+    ).fetchone()
+
+    if item is None:
+        abort(404)
+
+    used = db.execute(
+        "SELECT COUNT(*) FROM order_items WHERE item_id = ?",
+        (item_id,)
+    ).fetchone()[0]
+
+    if used > 0:
+        db.execute(
+            "UPDATE menu_items SET available = 0 WHERE id = ?",
+            (item_id,)
+        )
+
+        flash("Item marked unavailable to protect order history.")
+
+    else:
+        db.execute(
+            "DELETE FROM menu_items WHERE id = ?",
+            (item_id,)
+        )
+
+        flash("Menu item deleted successfully!")
+
+    db.commit()
+
+    return redirect(url_for("admin"))
 
 if __name__ == "__main__":
     app.run(debug=True)
