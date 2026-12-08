@@ -129,17 +129,30 @@ def index():
 
 
 # Menu page
+
 @app.route("/menu")
 def menu():
-    return render_template("menu.html", items=SAMPLE_ITEMS)
+    items = get_db().execute(
+        "SELECT * FROM menu_items WHERE available = 1"
+    ).fetchall()
+
+    return render_template("menu.html", items=items)
+
 
 
 # Individual item detail
+
 @app.route("/menu/<int:item_id>")
 def item_detail(item_id):
-    for item in SAMPLE_ITEMS:
-        if item["id"] == item_id:
-            return render_template("item.html", item=item)
+    item = get_db().execute(
+        "SELECT * FROM menu_items WHERE id = ? AND available = 1",
+        (item_id,)
+    ).fetchone()
+
+    if item is None:
+        abort(404)
+
+    return render_template("item.html", item=item)
 
     abort(404)
 
@@ -151,21 +164,62 @@ def new_order():
 
 
 # Kitchen board
+
 @app.route("/kitchen")
 def kitchen():
-    return render_template("kitchen.html", orders=SAMPLE_ORDERS)
+    orders = get_db().execute("""
+        SELECT orders.id,
+               orders.customer,
+               orders.status,
+               GROUP_CONCAT(
+                   menu_items.name || ' x' || order_items.quantity,
+                   ', '
+               ) AS items
+        FROM orders
+        JOIN order_items ON orders.id = order_items.order_id
+        JOIN menu_items ON order_items.item_id = menu_items.id
+        WHERE orders.status != 'picked up'
+        GROUP BY orders.id
+        ORDER BY orders.id
+    """).fetchall()
+
+    return render_template("kitchen.html", orders=orders)
 
 
-# Order history
 @app.route("/orders")
 def orders():
-    return render_template("history.html", orders=SAMPLE_ORDERS)
+    orders = get_db().execute("""
+        SELECT orders.id,
+               orders.customer,
+               orders.status,
+               orders.created_at AS date,
+               GROUP_CONCAT(
+                   menu_items.name || ' x' || order_items.quantity,
+                   ', '
+               ) AS items,
+               SUM(order_items.price_cents *
+                   order_items.quantity) AS total_cents
+        FROM orders
+        JOIN order_items ON orders.id = order_items.order_id
+        JOIN menu_items ON order_items.item_id = menu_items.id
+        GROUP BY orders.id
+        ORDER BY orders.id DESC
+    """).fetchall()
+
+    return render_template("history.html", orders=orders)
+
 
 
 # Menu administration
+
 @app.route("/admin")
 def admin():
-    return render_template("admin.html", items=SAMPLE_ITEMS)
+    items = get_db().execute(
+        "SELECT * FROM menu_items ORDER BY id"
+    ).fetchall()
+
+    return render_template("admin.html", items=items)
+
 
 
 # Custom 404 error page
