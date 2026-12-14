@@ -1,3 +1,6 @@
+from functools import wraps
+from flask import session
+from werkzeug.security import generate_password_hash, check_password_hash
 # I import Flask so I can build a web application.
 from flask import Flask
 # I create my application and give Flask the current module name.
@@ -44,6 +47,29 @@ os.makedirs(app.instance_path, exist_ok=True)
 
 # Connect the database to Flask
 init_app(app)
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("login"))
+
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
+def staff_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("login"))
+
+        if session.get("role") != "staff":
+            abort(403)
+
+        return view(*args, **kwargs)
+
+    return wrapped_view
 
 CATEGORIES = [
     "Hot Drinks",
@@ -192,6 +218,7 @@ def item_detail(item_id):
 # Place an order
 
 @app.route("/order/new", methods=["GET", "POST"])
+@login_required
 def new_order():
     db = get_db()
 
@@ -258,6 +285,7 @@ def new_order():
 # Kitchen board
 
 @app.route("/kitchen")
+@staff_required
 def kitchen():
     orders = get_db().execute("""
         SELECT orders.id,
@@ -283,6 +311,7 @@ def kitchen():
 
 
 @app.route("/orders")
+@login_required
 def orders():
     orders = get_db().execute("""
         SELECT orders.id,
@@ -485,6 +514,44 @@ def update_status(order_id):
         flash("Order status updated successfully!")
 
     return redirect(url_for("kitchen"))
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        user = get_db().execute(
+            "SELECT * FROM users WHERE username = ?",
+            (username,)
+        ).fetchone()
+
+        if user and check_password_hash(
+            user["password_hash"], password
+        ):
+            session.clear()
+            session["user_id"] = user["id"]
+            session["role"] = user["role"]
+
+            if user["role"] == "staff":
+                return redirect(url_for("kitchen"))
+
+            return redirect(url_for("menu"))
+
+        flash("Invalid username or password.")
+
+    return render_template("login.html")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 if __name__ == "__main__":
     app.run(debug=True)
+from flask import session
+from functools import wraps
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)

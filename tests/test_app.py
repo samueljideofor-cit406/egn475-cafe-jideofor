@@ -19,8 +19,10 @@ def test_menu_page(client):
     assert b"Cuban Espresso" in response.data
 
 
-def test_create_order(client, app):
-    response = client.post("/order/new", data=VALID_FORM)
+def test_create_order(customer_client, app):
+    response = customer_client.post(
+        "/order/new", data=VALID_FORM
+    )
     assert response.status_code == 302
 
     with app.app_context():
@@ -42,20 +44,24 @@ def test_create_order(client, app):
         assert item["item_id"] == 1
 
 
-def test_order_redirect(client):
-    response = client.post("/order/new", data=VALID_FORM)
+def test_order_redirect(customer_client):
+    response = customer_client.post(
+        "/order/new", data=VALID_FORM
+    )
     assert response.status_code == 302
     assert response.headers["Location"] == "/orders"
 
 
-def test_kitchen_page(client):
-    response = client.get("/kitchen")
+def test_kitchen_page(staff_client):
+    response = staff_client.get("/kitchen")
     assert response.status_code == 200
     assert b"Maria Rodriguez" in response.data
-# EDGE CASE (mine): A customer name cannot contain only spaces.
-def test_blank_name_rejected(client, app):
+
+
+# EDGE CASE (mine): Reject names containing only spaces.
+def test_blank_name_rejected(customer_client, app):
     bad = {**VALID_FORM, "customer": "   "}
-    response = client.post("/order/new", data=bad)
+    response = customer_client.post("/order/new", data=bad)
 
     assert response.status_code == 200
     assert b"Customer name is required." in response.data
@@ -67,10 +73,10 @@ def test_blank_name_rejected(client, app):
         assert count == 4
 
 
-# EDGE CASE (mine): Customers cannot order zero items.
-def test_zero_quantity_rejected(client, app):
+# EDGE CASE (mine): Quantity cannot be zero.
+def test_zero_quantity_rejected(customer_client, app):
     bad = {**VALID_FORM, "quantity": "0"}
-    response = client.post("/order/new", data=bad)
+    response = customer_client.post("/order/new", data=bad)
 
     assert response.status_code == 200
     assert b"Quantity must be between 1 and 20." in response.data
@@ -83,7 +89,7 @@ def test_zero_quantity_rejected(client, app):
 
 
 # EDGE CASE (mine): Unavailable items cannot be ordered.
-def test_unavailable_item_rejected(client, app):
+def test_unavailable_item_rejected(customer_client, app):
     with app.app_context():
         db = get_db()
         db.execute(
@@ -91,7 +97,9 @@ def test_unavailable_item_rejected(client, app):
         )
         db.commit()
 
-    response = client.post("/order/new", data=VALID_FORM)
+    response = customer_client.post(
+        "/order/new", data=VALID_FORM
+    )
 
     assert response.status_code == 200
     assert b"Please select a valid menu item." in response.data
@@ -103,9 +111,9 @@ def test_unavailable_item_rejected(client, app):
         assert count == 4
 
 
-# EDGE CASE (mine): Orders cannot move backward in status.
-def test_invalid_status_change(client, app):
-    response = client.post(
+# EDGE CASE (mine): Order status cannot move backward.
+def test_invalid_status_change(staff_client, app):
+    response = staff_client.post(
         "/orders/3/status",
         data={"status": "received"}
     )
@@ -118,3 +126,23 @@ def test_invalid_status_change(client, app):
         ).fetchone()
 
         assert order["status"] == "ready"
+
+
+# EDGE CASE (mine): Customers cannot access staff pages.
+def test_customer_cannot_access_kitchen(customer_client):
+    response = customer_client.get("/kitchen")
+    assert response.status_code == 403
+
+
+# EDGE CASE (mine): Logged-out users cannot place orders.
+def test_logged_out_order_rejected(client, app):
+    response = client.post("/order/new", data=VALID_FORM)
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/login"
+
+    with app.app_context():
+        count = get_db().execute(
+            "SELECT COUNT(*) FROM orders"
+        ).fetchone()[0]
+        assert count == 4

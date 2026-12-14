@@ -72,3 +72,10 @@ VALUES
     (3, 6, 1, 450),
     (3, 4, 1, 200),
     (4, 5, 1, 850);
+DROP TABLE IF EXISTS users;
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('customer', 'staff'))
+);
