@@ -353,11 +353,41 @@ def page_not_found(error):
     return render_template("404.html"), 404
 
 
-@app.route("/items/new", methods=["GET", "POST"])   
+@app.route("/items/new", methods=["GET", "POST"])
+@staff_required
 def create_item():
     errors = []
 
-    # Remaining create_item code goes here
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        category = request.form.get("category", "")
+        price_cents = request.form.get("price_cents", type=int)
+
+        errors = validate_item(name, price_cents, category)
+
+        if not errors:
+            db = get_db()
+
+            db.execute(
+                """INSERT INTO menu_items
+                   (name, category, price_cents)
+                   VALUES (?, ?, ?)""",
+                (name, category, price_cents)
+            )
+
+            db.commit()
+            flash("Menu item created successfully!")
+
+            return redirect(url_for("admin"))
+
+    return render_template(
+        "item_form.html",
+        heading="Create Menu Item",
+        categories=CATEGORIES,
+        errors=errors,
+        form=request.form
+    )
+
 
 
 @app.route("/items/<int:item_id>/edit", methods=["GET", "POST"])

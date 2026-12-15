@@ -146,3 +146,8 @@ def test_logged_out_order_rejected(client, app):
             "SELECT COUNT(*) FROM orders"
         ).fetchone()[0]
         assert count == 4
+# REGRESSION TEST: Fix #1 - Menu item creation crash
+def test_create_item_page(staff_client):
+    response = staff_client.get("/items/new")
+    assert response.status_code == 200
+    assert b"Create Menu Item" in response.data
