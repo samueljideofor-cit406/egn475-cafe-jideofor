@@ -338,6 +338,7 @@ def orders():
 # Menu administration
 
 @app.route("/admin")
+@staff_required
 def admin():
     items = get_db().execute(
         "SELECT * FROM menu_items ORDER BY id"
@@ -391,6 +392,7 @@ def create_item():
 
 
 @app.route("/items/<int:item_id>/edit", methods=["GET", "POST"])
+@staff_required
 def edit_item(item_id):
     db = get_db()
 

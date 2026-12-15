@@ -151,3 +151,18 @@ def test_create_item_page(staff_client):
     response = staff_client.get("/items/new")
     assert response.status_code == 200
     assert b"Create Menu Item" in response.data
+    # REGRESSION TEST: Fix #2 - Unauthorized admin access
+def test_customer_cannot_access_admin(customer_client):
+    response = customer_client.get("/admin")
+    assert response.status_code == 403
+
+
+def test_logged_out_cannot_access_admin(client):
+    response = client.get("/admin")
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/login"
+
+
+def test_staff_can_access_admin(staff_client):
+    response = staff_client.get("/admin")
+    assert response.status_code == 200
