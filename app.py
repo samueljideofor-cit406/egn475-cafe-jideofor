@@ -242,7 +242,8 @@ def new_order():
 
             db.commit()
 
-            flash("Order placed successfully!")
+            total = item["price_cents"] * quantity
+            flash(f"Order placed successfully! Confirmation: Order #{order_id}. Total: ${total / 100:.2f}.")
 
             return redirect(url_for("orders"))
 
