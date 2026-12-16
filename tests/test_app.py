@@ -197,3 +197,16 @@ def test_logged_out_cannot_view_orders(client):
 
     assert response.status_code == 302
     assert response.headers["Location"] == "/login"
+# Prevent customers from deleting menu items
+def test_customer_cannot_delete_item(customer_client):
+    response = customer_client.post("/items/1/delete")
+    assert response.status_code == 403
+
+
+# Prevent customers from changing order status
+def test_customer_cannot_update_status(customer_client):
+    response = customer_client.post(
+        "/orders/1/status",
+        data={"status": "preparing"}
+    )
+    assert response.status_code == 403

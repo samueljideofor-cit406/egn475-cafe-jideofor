@@ -487,6 +487,7 @@ def edit_item(item_id):
     )
 
 @app.route("/items/<int:item_id>/delete", methods=["POST"])
+@staff_required
 def delete_item(item_id):
     db = get_db()
 
@@ -524,6 +525,7 @@ def delete_item(item_id):
     return redirect(url_for("admin"))
 
 @app.route("/orders/<int:order_id>/status", methods=["POST"])
+@staff_required
 def update_status(order_id):
     db = get_db()
 
