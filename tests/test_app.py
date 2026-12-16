@@ -166,3 +166,34 @@ def test_logged_out_cannot_access_admin(client):
 def test_staff_can_access_admin(staff_client):
     response = staff_client.get("/admin")
     assert response.status_code == 200
+# REGRESSION TEST: Fix #4 - Customer order privacy
+def test_customer_only_sees_own_orders(customer_client):
+    response = customer_client.post(
+        "/order/new",
+        data={**VALID_FORM, "customer": "Privacy Test Customer"}
+    )
+    assert response.status_code == 302
+
+    response = customer_client.get("/orders")
+
+    assert response.status_code == 200
+    assert b"Privacy Test Customer" in response.data
+    assert b"Maria Rodriguez" not in response.data
+    assert b"Carlos Martinez" not in response.data
+
+
+# REGRESSION TEST: Staff can view all orders
+def test_staff_can_view_all_orders(staff_client):
+    response = staff_client.get("/orders")
+
+    assert response.status_code == 200
+    assert b"Maria Rodriguez" in response.data
+    assert b"Carlos Martinez" in response.data
+
+
+# REGRESSION TEST: Order history requires login
+def test_logged_out_cannot_view_orders(client):
+    response = client.get("/orders")
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/login"

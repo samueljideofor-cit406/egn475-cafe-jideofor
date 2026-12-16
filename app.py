@@ -254,9 +254,11 @@ def new_order():
         # Save the order if there are no errors
         if not errors:
             cursor = db.execute(
-                "INSERT INTO orders (customer, notes) VALUES (?, ?)",
-                (customer, notes)
-            )
+    """INSERT INTO orders
+       (customer, notes, user_id)
+       VALUES (?, ?, ?)""",
+    (customer, notes, session["user_id"])
+)
 
             order_id = cursor.lastrowid
 
@@ -313,23 +315,34 @@ def kitchen():
 @app.route("/orders")
 @login_required
 def orders():
-    orders = get_db().execute("""
+    query = """
         SELECT orders.id,
                orders.customer,
                orders.status,
                orders.created_at AS date,
                GROUP_CONCAT(
-                   menu_items.name || ' x' || order_items.quantity,
-                   ', '
+                   menu_items.name || ' x ' ||
+                   order_items.quantity, ', '
                ) AS items,
                SUM(order_items.price_cents *
                    order_items.quantity) AS total_cents
         FROM orders
         JOIN order_items ON orders.id = order_items.order_id
         JOIN menu_items ON order_items.item_id = menu_items.id
+    """
+
+    params = ()
+
+    if session.get("role") != "staff":
+        query += " WHERE orders.user_id = ?"
+        params = (session["user_id"],)
+
+    query += """
         GROUP BY orders.id
         ORDER BY orders.id DESC
-    """).fetchall()
+    """
+
+    orders = get_db().execute(query, params).fetchall()
 
     return render_template("history.html", orders=orders)
 

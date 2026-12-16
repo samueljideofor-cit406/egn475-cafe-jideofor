@@ -1,4 +1,3 @@
-
 -- Café Calle Ocho Database
 -- EGN475
 -- Create tables and sample data
@@ -6,6 +5,15 @@
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS menu_items;
+DROP TABLE IF EXISTS users;
+
+-- Users table
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('customer', 'staff'))
+);
 
 -- Menu items table
 CREATE TABLE menu_items (
@@ -20,6 +28,7 @@ CREATE TABLE menu_items (
 -- Customer orders table
 CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER REFERENCES users(id),
     customer TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'received'
         CHECK (status IN (
@@ -72,10 +81,3 @@ VALUES
     (3, 6, 1, 450),
     (3, 4, 1, 200),
     (4, 5, 1, 850);
-DROP TABLE IF EXISTS users;
-CREATE TABLE users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    role TEXT NOT NULL CHECK (role IN ('customer', 'staff'))
-);
