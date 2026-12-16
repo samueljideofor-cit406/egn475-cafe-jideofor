@@ -43,6 +43,7 @@ app.config["DATABASE"] = os.path.join(
 os.makedirs(app.instance_path, exist_ok=True)
 
 # Connect the database to Flask
+init_app(app)
 
 CATEGORIES = [
     "Hot Drinks",
