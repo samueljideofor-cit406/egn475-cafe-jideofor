@@ -272,6 +272,7 @@ def kitchen():
         SELECT orders.id,
                orders.customer,
                orders.status,
+               orders.notes,
                GROUP_CONCAT(
                    menu_items.name || ' x' || order_items.quantity,
                    ', '

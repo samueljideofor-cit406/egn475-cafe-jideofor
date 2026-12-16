@@ -24,6 +24,10 @@
         {{ order['items'] }}
     </p>
 
+    {% if order.notes %}
+    <p><strong>Special instructions:</strong> {{ order.notes }}</p>
+    {% endif %}
+
     <p>
         <strong>Status:</strong>
 
