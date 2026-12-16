@@ -17,7 +17,7 @@
         ${{ "%.2f"|format(item.price_cents / 100) }}
     </p>
 
-    <a href="{{ url_for('new_order') }}" role="button">
+    <a href="{{ url_for('new_order', item=item.id) }}" role="button">
         Place an Order
     </a>
 

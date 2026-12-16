@@ -246,11 +246,19 @@ def new_order():
 
             return redirect(url_for("orders"))
 
+    # A detail-page link can suggest an available item. Submitted values
+    # still take precedence on validation errors.
+    form = request.form
+    if request.method == "GET":
+        selected = request.args.get("item", type=int)
+        if selected is not None and any(item["id"] == selected for item in items):
+            form = {"item": str(selected)}
+
     return render_template(
         "order.html",
         items=items,
         errors=errors,
-        form=request.form
+        form=form
     )
 
 
