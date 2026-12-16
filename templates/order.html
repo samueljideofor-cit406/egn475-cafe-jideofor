@@ -28,7 +28,7 @@
     <label for="item">Select Menu Item</label>
     <select id="item" name="item" required>
         {% for item in items %}
-        <option value="{{ item.id }}"
+        <option value="{{ item.id }}" data-price-cents="{{ item.price_cents }}"
             {% if form.get('item') == item.id|string %}
                 selected
             {% endif %}>
@@ -46,9 +46,40 @@
     <label for="notes">Special Instructions</label>
     <textarea id="notes" name="notes">{{ form.get('notes', '') }}</textarea>
 
+    <p><strong>Estimated order total:</strong>
+        <output id="order-total" for="item quantity" aria-live="polite">—</output>
+    </p>
+    <noscript><p>The final total will be calculated from the current menu price and quantity when you submit.</p></noscript>
+
     <button type="submit">Submit Order</button>
 
 </form>
+
+<script>
+    // Preview only. The server validates the item and calculates the order price.
+    const itemSelect = document.getElementById("item");
+    const quantityInput = document.getElementById("quantity");
+    const totalOutput = document.getElementById("order-total");
+
+    function updateOrderTotal() {
+        const price = Number(itemSelect.selectedOptions[0]?.dataset.priceCents);
+        const quantity = Number(quantityInput.value);
+
+        if (!Number.isInteger(price) || !Number.isInteger(quantity) ||
+            quantity < 1 || quantity > 20) {
+            totalOutput.value = "Select an item and quantity (1–20)";
+            return;
+        }
+
+        totalOutput.value = (price * quantity / 100).toLocaleString("en-US", {
+            style: "currency",
+            currency: "USD"
+        });
+    }
+    itemSelect.addEventListener("change", updateOrderTotal);
+    quantityInput.addEventListener("input", updateOrderTotal);
+    updateOrderTotal();
+</script>
 
 {% endblock %}
 
