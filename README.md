@@ -1,63 +1,131 @@
 # Café Calle Ocho
 
-**Option A — Café ordering application**
+A Flask web application that allows customers to order Cuban food and drinks and café staff to manage orders and menu items.
 
-## Problem statement
-Café Calle Ocho currently takes customer orders in person and communicates them verbally or through paper tickets. This can cause long waiting times, incorrect orders and confusion between customers and kitchen staff. Our prototype will provide a digital menu, an ordering system and an order tracking board so that customers can place orders easily and employees can manage orders more efficiently.
+## Live Website
 
-## Personas
-- **Maria Rodriguez — Customer**: Goals: Order quickly, view prices and avoid long lines. Frustrations: Long waits, incorrect orders and not knowing when food is ready. Technology comfort: High; regularly uses websites and smartphone apps. Quote: “I want to order my food without having to wait in a long line.”
-- **Carlos Martinez — Kitchen staff**: Goals: Prepare orders correctly and stay organized. Frustrations: Missing tickets, unclear instructions and confusion during busy hours. Technology comfort: Moderate; prefers simple applications. Quote: “I need a simple way to see which orders I need to prepare next.”
+https://samueljideofor34.pythonanywhere.com
 
-## Must-have features
-- Digital food and drink menu
-- Display item prices
-- Place customer orders
-- Kitchen order board
-- Update status: received, preparing, ready and picked up
-- View order history
-- Add, edit and remove menu items
+## Project Option and Target Users
 
-## Not in this prototype
-- Online payments
-- SMS notifications
-- Native mobile application
-- Customer loyalty rewards
-- Delivery services
-- Advanced sales reports
+Option A: Café Order Board.
 
-## Week 3 - Flask Application
+The application is designed for café customers, kitchen staff, and café managers.
 
-### Project Description
-Café Calle Ocho is a web application designed to help
-a Cuban café manage its menu and customer orders.
+## Features
 
-### Features
-- Home page
-- Dynamic menu page
-- Individual menu item details
-- Customer order form
-- Kitchen board
-- Order history
-- Menu administration
-- Custom 404 error page
+- Browse menu items and prices.
+- View individual menu items.
+- Place customer orders.
+- View order history.
+- Log in using customer and staff accounts.
+- Manage orders through the kitchen board.
+- Update order statuses.
+- Add, edit, and delete menu items.
+- Store information using SQLite.
+- Password hashing and role-based route protection.
 
-### Technologies Used
-- Python
+## Screenshots
+
+### Menu Page
+![Menu](screenshots/menu.webp)
+
+### Place an Order
+![Place Order](screenshots/place-order.webp)
+
+### Kitchen Board
+![Kitchen Board](screenshots/kitchen-board.webp)
+
+### Menu Administration
+![Menu Administration](screenshots/menu-admin.webp)
+
+## How to Run Locally
+
+Clone the repository:
+
+```bash
+git clone https://github.com/samueljideofor-cit406/egn475-cafe-jideofor.git
+cd egn475-cafe-jideofor
+```
+
+Create and activate a virtual environment on Windows:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Install the required packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+Initialize the database:
+
+```bash
+flask --app app init-db
+```
+
+Run the application:
+
+```bash
+flask --app app run
+```
+
+Open http://127.0.0.1:5000 in your browser.
+
+## Demo Accounts
+
+These are classroom test accounts on the live website.
+
+| Role | Username | Password |
+|---|---|---|
+| Customer | demo_customer | CafeDemo123! |
+| Staff | demo_staff | StaffDemo123! |
+
+## Technologies Used
+
+- Python 3.12
 - Flask
-- Jinja
+- SQLite
 - HTML
 - Pico CSS
-- GitHub
-- VS Code
+- Git and GitHub
+- pytest
+- PythonAnywhere
 
-### How to Run
-1. Activate the virtual environment.
-2. Install dependencies: pip install -r requirements.txt
-3. Run: python -m flask --app app run --debug
-4. Open http://127.0.0.1:5000/
+## Artificial Intelligence and Copilot
 
-### Current Limitations
-The application uses Python lists and dictionaries
-as sample data. Orders and menu changes are not saved
-because a database has not been connected yet.
+I used GitHub Copilot to assist with code suggestions
+and code review. I also used ChatGPT to help troubleshoot
+errors, prepare the app for deployment, and configure
+PythonAnywhere.
+
+I reviewed the suggestions and tested the application
+to make sure its features worked correctly.
+
+## Testing
+
+All 20 automated pytest tests passed before deployment.
+Customer and staff accounts were successfully tested
+on the live website.
+
+An outside user successfully placed an order on their
+phone and reported no difficulties.
+
+## Known Limitations and Next Steps
+
+- Improve the mobile layout of the order history table.
+- Add customer self-registration.
+- Hide staff navigation links from customer accounts.
+- Add online payment functionality.
+- Renew the free PythonAnywhere hosting monthly.
+
+## Developer
+
+Samuel O. Jideofor
+
+Atlantis University
+
+EGN475 - Software Engineering Project
